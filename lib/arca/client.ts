@@ -1,41 +1,71 @@
 /**
  * Servicio de emision de comprobantes electronicos (ARCA, ex AFIP).
  *
- * Pendiente de credenciales reales de Humoller Inmobiliaria:
- *   - CUIT emisor
- *   - Certificado digital (.crt) y clave privada (.key) generados con la Clave Fiscal
- *   - Punto de venta habilitado para factura electronica
- *
- * Hasta tener esos datos, este servicio no emite comprobantes reales: solo
- * confirma que el comprobante quedo registrado en estado "pendiente_credenciales".
- * Cuando Humoller entregue las credenciales, esta funcion se reemplaza por la
- * llamada real al Web Service de ARCA (WSFEv1), apuntando primero al ambiente
- * de homologacion (testing) antes de pasar a produccion.
+ * Usa WSAA (autenticacion) + WSFEv1 (facturacion) con las credenciales de
+ * Humoller Inmobiliaria. Mientras ARCA_ENV no sea "produccion", todas las
+ * llamadas van al ambiente de homologacion (pruebas).
  */
 
-const ARCA_CREDENTIALS_CONFIGURED = Boolean(
-  process.env.ARCA_CUIT && process.env.ARCA_CERT && process.env.ARCA_PRIVATE_KEY,
-);
+import { getArcaConfig } from "./config";
+import { getWsfeCredentials } from "./token-cache";
+import { solicitarCAE } from "./wsfe";
+
+const FACTURA_C = 11;
+
+export type EmisionInput = {
+  importeTotal: number;
+  /** Fecha del comprobante en formato AAAA-MM-DD. */
+  fecha: string;
+  /** 80 = CUIT, 96 = DNI, 99 = Consumidor Final / sin identificar. */
+  docTipo: number;
+  docNro: number;
+};
 
 export type EmisionResult =
   | { ok: true; cae: string; caeVencimiento: string; numero: number }
   | { ok: false; reason: "pendiente_credenciales" | "error"; message: string };
 
-export async function emitirComprobante(): Promise<EmisionResult> {
-  if (!ARCA_CREDENTIALS_CONFIGURED) {
+export async function emitirComprobante(input: EmisionInput): Promise<EmisionResult> {
+  const config = getArcaConfig();
+  if (!config) {
     return {
       ok: false,
       reason: "pendiente_credenciales",
       message:
-        "Faltan las credenciales de ARCA (CUIT, certificado y clave privada). El comprobante queda pendiente hasta que Humoller las provea.",
+        "Faltan las credenciales de ARCA (CUIT, certificado, clave privada o punto de venta) configuradas en el servidor.",
     };
   }
 
-  // Integracion real con WSFEv1 (homologacion/produccion) pendiente de implementar
-  // una vez que existan credenciales para probar contra el ambiente de ARCA.
-  return {
-    ok: false,
-    reason: "error",
-    message: "Integracion con ARCA aun no implementada.",
-  };
+  try {
+    const creds = await getWsfeCredentials(config);
+    const fecha = input.fecha.replaceAll("-", "");
+
+    const resultado = await solicitarCAE(config, creds, {
+      cbteTipo: FACTURA_C,
+      docTipo: input.docTipo,
+      docNro: input.docNro,
+      importeTotal: input.importeTotal,
+      fecha,
+      fchServDesde: fecha,
+      fchServHasta: fecha,
+      fchVtoPago: fecha,
+    });
+
+    if (resultado.ok) {
+      return {
+        ok: true,
+        cae: resultado.cae,
+        caeVencimiento: resultado.caeVencimiento,
+        numero: resultado.numero,
+      };
+    }
+
+    return { ok: false, reason: "error", message: resultado.message };
+  } catch (err) {
+    return {
+      ok: false,
+      reason: "error",
+      message: err instanceof Error ? err.message : "Error desconocido al conectar con ARCA.",
+    };
+  }
 }

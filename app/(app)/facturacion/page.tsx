@@ -38,11 +38,11 @@ export default async function FacturacionPage() {
       <PageHeader title="Facturacion electronica" description="Comprobantes asociados a los movimientos de los contratos." />
       <Alert>
         <TriangleAlert className="h-4 w-4" />
-        <AlertTitle>Pendiente de credenciales de ARCA</AlertTitle>
+        <AlertTitle>Conectado al ambiente de pruebas de ARCA</AlertTitle>
         <AlertDescription>
-          Para emitir comprobantes reales necesitamos el CUIT, el certificado digital y el punto de
-          venta de Humoller Inmobiliaria. Hasta entonces, los comprobantes quedan registrados en
-          estado &quot;Pendiente credenciales ARCA&quot;.
+          Ya estan cargadas las credenciales de Humoller Inmobiliaria, pero el sistema todavia apunta
+          al ambiente de pruebas (homologacion) de ARCA hasta validar que todo funcione bien. Mientras
+          tanto, no se emiten facturas reales.
         </AlertDescription>
       </Alert>
       <ComprobantesManager rows={rows} movimientoOptions={movimientoOptions} />

@@ -33,7 +33,30 @@ export async function createComprobante(formData: FormData) {
 
 export async function emitirComprobanteAction(id: string) {
   const supabase = await createClient();
-  const resultado = await emitirComprobante();
+
+  const { data: comprobante } = await supabase
+    .from("comprobantes")
+    .select("tipo_comprobante, movimientos(fecha, monto)")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!comprobante) {
+    return { error: "No se encontro el comprobante." };
+  }
+
+  // Los recibos son internos, no son comprobantes fiscales: no pasan por ARCA.
+  if (comprobante.tipo_comprobante === "recibo") {
+    await supabase.from("comprobantes").update({ estado: "emitido" }).eq("id", id);
+    revalidatePath("/facturacion");
+    return { success: true };
+  }
+
+  const resultado = await emitirComprobante({
+    importeTotal: Number(comprobante.movimientos?.monto ?? 0),
+    fecha: comprobante.movimientos?.fecha ?? new Date().toISOString().slice(0, 10),
+    docTipo: 99,
+    docNro: 0,
+  });
 
   if (resultado.ok) {
     await supabase

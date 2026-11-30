@@ -55,6 +55,30 @@ export type Database = {
           },
         ]
       }
+      arca_sesiones: {
+        Row: {
+          expiracion: string
+          servicio: string
+          sign: string
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          expiracion: string
+          servicio: string
+          sign: string
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          expiracion?: string
+          servicio?: string
+          sign?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       comprobantes: {
         Row: {
           cae: string | null
