@@ -56,6 +56,7 @@ export async function emitirComprobanteAction(id: string) {
     fecha: comprobante.movimientos?.fecha ?? new Date().toISOString().slice(0, 10),
     docTipo: 99,
     docNro: 0,
+    condicionIVAReceptorId: 5,
   });
 
   if (resultado.ok) {

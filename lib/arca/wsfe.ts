@@ -27,7 +27,11 @@ export async function getUltimoAutorizado(config: ArcaConfig, creds: Credentials
   </soapenv:Body>
 </soapenv:Envelope>`;
 
-  const body = await soapRequest(config.endpoints.wsfe, envelope);
+  const body = await soapRequest(
+    config.endpoints.wsfe,
+    envelope,
+    "http://ar.gov.afip.dif.FEV1/FECompUltimoAutorizado",
+  );
   const result = body?.FECompUltimoAutorizadoResponse?.FECompUltimoAutorizadoResult;
   return Number(result?.CbteNro ?? 0);
 }
@@ -41,6 +45,8 @@ export type SolicitudCAE = {
   fchServDesde: string; // AAAAMMDD
   fchServHasta: string; // AAAAMMDD
   fchVtoPago: string; // AAAAMMDD
+  /** Condicion frente al IVA del receptor (RG 5616). 5 = Consumidor Final. */
+  condicionIVAReceptorId: number;
 };
 
 export type ResultadoCAE =
@@ -87,6 +93,7 @@ export async function solicitarCAE(
             <ar:FchVtoPago>${solicitud.fchVtoPago}</ar:FchVtoPago>
             <ar:MonId>PES</ar:MonId>
             <ar:MonCotiz>1</ar:MonCotiz>
+            <ar:CondicionIVAReceptorId>${solicitud.condicionIVAReceptorId}</ar:CondicionIVAReceptorId>
           </ar:FECAEDetRequest>
         </ar:FeDetReq>
       </ar:FeCAEReq>
@@ -94,7 +101,11 @@ export async function solicitarCAE(
   </soapenv:Body>
 </soapenv:Envelope>`;
 
-  const body = await soapRequest(config.endpoints.wsfe, envelope);
+  const body = await soapRequest(
+    config.endpoints.wsfe,
+    envelope,
+    "http://ar.gov.afip.dif.FEV1/FECAESolicitar",
+  );
   const result = body?.FECAESolicitarResponse?.FECAESolicitarResult;
   const detalle = result?.FeDetResp?.FECAEDetResponse;
 

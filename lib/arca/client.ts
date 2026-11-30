@@ -19,6 +19,8 @@ export type EmisionInput = {
   /** 80 = CUIT, 96 = DNI, 99 = Consumidor Final / sin identificar. */
   docTipo: number;
   docNro: number;
+  /** Condicion frente al IVA del receptor (RG 5616). 5 = Consumidor Final. */
+  condicionIVAReceptorId: number;
 };
 
 export type EmisionResult =
@@ -44,6 +46,7 @@ export async function emitirComprobante(input: EmisionInput): Promise<EmisionRes
       cbteTipo: FACTURA_C,
       docTipo: input.docTipo,
       docNro: input.docNro,
+      condicionIVAReceptorId: input.condicionIVAReceptorId,
       importeTotal: input.importeTotal,
       fecha,
       fchServDesde: fecha,
