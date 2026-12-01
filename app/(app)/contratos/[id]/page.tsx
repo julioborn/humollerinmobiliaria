@@ -20,6 +20,9 @@ import { updateContrato } from "../actions";
 import { MovimientosManager } from "../../movimientos/movimientos-manager";
 import { ComprobantesManager } from "../../facturacion/comprobantes-manager";
 
+const tabTriggerClassName =
+  "h-9 px-3 text-[15px] font-medium text-muted-foreground data-active:bg-transparent data-active:text-foreground after:bottom-[-1px] after:h-[3px] after:rounded-full data-active:after:bg-primary";
+
 export default async function ContratoDetailPage({
   params,
 }: {
@@ -96,11 +99,19 @@ export default async function ContratoDetailPage({
         description={contrato.codigo ? `Codigo: ${contrato.codigo}` : undefined}
       />
       <Tabs defaultValue="datos">
-        <TabsList>
-          <TabsTrigger value="datos">Datos</TabsTrigger>
-          <TabsTrigger value="actualizaciones">Actualizaciones</TabsTrigger>
-          <TabsTrigger value="movimientos">Movimientos</TabsTrigger>
-          <TabsTrigger value="comprobantes">Comprobantes</TabsTrigger>
+        <TabsList variant="line" className="h-auto gap-1 border-b border-border">
+          <TabsTrigger value="datos" className={tabTriggerClassName}>
+            Datos
+          </TabsTrigger>
+          <TabsTrigger value="actualizaciones" className={tabTriggerClassName}>
+            Actualizaciones
+          </TabsTrigger>
+          <TabsTrigger value="movimientos" className={tabTriggerClassName}>
+            Movimientos
+          </TabsTrigger>
+          <TabsTrigger value="comprobantes" className={tabTriggerClassName}>
+            Comprobantes
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="datos" className="mt-4">
