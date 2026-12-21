@@ -3,11 +3,17 @@ import { PageHeader } from "@/components/page-header";
 import { EntityManager, type EntityColumn, type EntityField } from "@/components/crud/entity-manager";
 import { createInmueble, updateInmueble, deleteInmueble } from "./actions";
 
+const operacionLabels: Record<string, string> = {
+  alquiler: "Alquiler",
+  venta: "Venta",
+};
+
 const estadoLabels: Record<string, string> = {
   disponible: "Disponible",
   alquilado: "Alquilado",
   reservado: "Reservado",
   inactivo: "Inactivo",
+  vendido: "Vendido",
 };
 
 export default async function InmueblesPage() {
@@ -30,6 +36,7 @@ export default async function InmueblesPage() {
     { key: "localidad", label: "Localidad" },
     { key: "tipo", label: "Tipo" },
     { key: "propietario_nombre", label: "Propietario" },
+    { key: "operacion", label: "Operacion", badgeMap: operacionLabels },
     { key: "estado", label: "Estado", badgeMap: estadoLabels },
   ];
 
@@ -44,6 +51,14 @@ export default async function InmueblesPage() {
       label: "Propietario",
       type: "select",
       options: (propietarios ?? []).map((p) => ({ value: p.id, label: p.nombre })),
+    },
+    {
+      name: "operacion",
+      label: "Operacion",
+      type: "select",
+      required: true,
+      defaultValue: "alquiler",
+      options: Object.entries(operacionLabels).map(([value, label]) => ({ value, label })),
     },
     {
       name: "estado",

@@ -352,6 +352,7 @@ export type Database = {
           id: string
           localidad: string | null
           notas: string | null
+          operacion: Database["public"]["Enums"]["inmueble_operacion"]
           precio: number | null
           propietario_id: string | null
           publicado: boolean
@@ -368,6 +369,7 @@ export type Database = {
           id?: string
           localidad?: string | null
           notas?: string | null
+          operacion?: Database["public"]["Enums"]["inmueble_operacion"]
           precio?: number | null
           propietario_id?: string | null
           publicado?: boolean
@@ -384,6 +386,7 @@ export type Database = {
           id?: string
           localidad?: string | null
           notas?: string | null
+          operacion?: Database["public"]["Enums"]["inmueble_operacion"]
           precio?: number | null
           propietario_id?: string | null
           publicado?: boolean
@@ -563,7 +566,13 @@ export type Database = {
       comprobante_tipo: "factura_c" | "recibo"
       contrato_estado: "activo" | "finalizado" | "rescindido"
       contrato_indice: "ICL" | "IPC" | "CASA_PROPIA" | "FIJO" | "OTRO"
-      inmueble_estado: "disponible" | "alquilado" | "reservado" | "inactivo"
+      inmueble_estado:
+        | "disponible"
+        | "alquilado"
+        | "reservado"
+        | "inactivo"
+        | "vendido"
+      inmueble_operacion: "alquiler" | "venta"
       movimiento_estado: "pendiente" | "pagado"
       movimiento_tipo:
         | "cobro_inquilino"
@@ -707,7 +716,14 @@ export const Constants = {
       comprobante_tipo: ["factura_c", "recibo"],
       contrato_estado: ["activo", "finalizado", "rescindido"],
       contrato_indice: ["ICL", "IPC", "CASA_PROPIA", "FIJO", "OTRO"],
-      inmueble_estado: ["disponible", "alquilado", "reservado", "inactivo"],
+      inmueble_estado: [
+        "disponible",
+        "alquilado",
+        "reservado",
+        "inactivo",
+        "vendido",
+      ],
+      inmueble_operacion: ["alquiler", "venta"],
       movimiento_estado: ["pendiente", "pagado"],
       movimiento_tipo: [
         "cobro_inquilino",

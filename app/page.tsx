@@ -1,5 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Building2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getOrigin } from "@/lib/site-url";
@@ -10,7 +12,12 @@ import { Counter } from "@/components/motion/counter";
 
 export const revalidate = 0;
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ operacion?: string }>;
+}) {
+  const { operacion: operacionFiltro } = await searchParams;
   const supabase = await createClient();
   const origin = await getOrigin();
 
@@ -18,7 +25,9 @@ export default async function Home() {
   const [{ data: inmuebles }, { data: contratosActivos }] = await Promise.all([
     supabase
       .from("inmuebles")
-      .select("id, direccion, localidad, tipo, ambientes, superficie, inmueble_fotos(storage_path, orden)")
+      .select(
+        "id, direccion, localidad, tipo, ambientes, superficie, precio, operacion, inmueble_fotos(storage_path, orden)",
+      )
       .eq("publicado", true)
       .eq("estado", "disponible")
       .order("created_at", { ascending: false }),
@@ -27,7 +36,7 @@ export default async function Home() {
 
   const inmueblesConContrato = new Set((contratosActivos ?? []).map((c) => c.inmueble_id));
 
-  const listings: PublicInmueble[] = (inmuebles ?? [])
+  const todosLosListings: PublicInmueble[] = (inmuebles ?? [])
     .filter((i) => !inmueblesConContrato.has(i.id))
     .map((i) => ({
       id: i.id,
@@ -36,10 +45,23 @@ export default async function Home() {
       tipo: i.tipo,
       ambientes: i.ambientes,
       superficie: i.superficie,
+      precio: i.precio,
+      operacion: i.operacion,
       photos: [...(i.inmueble_fotos ?? [])]
         .sort((a, b) => a.orden - b.orden)
         .map((f) => supabase.storage.from("inmuebles-fotos").getPublicUrl(f.storage_path).data.publicUrl),
     }));
+
+  const listings =
+    operacionFiltro === "alquiler" || operacionFiltro === "venta"
+      ? todosLosListings.filter((l) => l.operacion === operacionFiltro)
+      : todosLosListings;
+
+  const filtros = [
+    { value: undefined, label: "Todas" },
+    { value: "alquiler", label: "Alquiler" },
+    { value: "venta", label: "Venta" },
+  ] as const;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -95,11 +117,34 @@ export default async function Home() {
       </section>
 
       <main className="mx-auto flex-1 w-full max-w-6xl px-4 py-8 sm:px-6">
+        {todosLosListings.length > 0 && (
+          <div className="mb-6 flex items-center gap-2">
+            {filtros.map((f) => {
+              const active = f.value === operacionFiltro || (!f.value && !operacionFiltro);
+              return (
+                <Link
+                  key={f.label}
+                  href={f.value ? `/?operacion=${f.value}` : "/"}
+                  className={cn(
+                    "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card text-muted-foreground ring-1 ring-border hover:text-foreground",
+                  )}
+                >
+                  {f.label}
+                </Link>
+              );
+            })}
+          </div>
+        )}
         {listings.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-24 text-center">
             <Building2 className="h-10 w-10 text-muted-foreground/40" />
             <p className="text-sm text-muted-foreground">
-              Por el momento no hay propiedades publicadas. Volvé a consultar pronto.
+              {todosLosListings.length === 0
+                ? "Por el momento no hay propiedades publicadas. Volvé a consultar pronto."
+                : "No hay propiedades publicadas en esta categoría por ahora."}
             </p>
           </div>
         ) : (

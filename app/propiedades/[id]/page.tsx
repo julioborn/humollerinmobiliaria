@@ -8,6 +8,8 @@ import { PublicHeader } from "@/components/public-header";
 import { PhotoCarousel } from "@/components/photo-carousel";
 import { WhatsappButton, getWhatsappHref } from "@/components/whatsapp-button";
 import { Reveal } from "@/components/motion/reveal";
+import { formatARS } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export const revalidate = 0;
 
@@ -47,7 +49,8 @@ export default async function PropiedadDetailPage({
     .map((f) => supabase.storage.from("inmuebles-fotos").getPublicUrl(f.storage_path).data.publicUrl);
 
   const detailUrl = `${origin}/propiedades/${id}`;
-  const whatsappHref = getWhatsappHref(detailUrl);
+  const esVenta = inmueble.operacion === "venta";
+  const whatsappHref = getWhatsappHref(detailUrl, inmueble.operacion);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -74,12 +77,22 @@ export default async function PropiedadDetailPage({
         <Reveal delay={0.1}>
           <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:justify-between">
             <div>
-              {inmueble.tipo && (
-                <span className="text-xs font-medium uppercase tracking-wide text-primary">
-                  {inmueble.tipo}
+              <div className="flex items-center gap-2">
+                <span
+                  className={cn(
+                    "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
+                    esVenta ? "bg-foreground/10 text-foreground" : "bg-primary/10 text-primary",
+                  )}
+                >
+                  {esVenta ? "Venta" : "Alquiler"}
                 </span>
-              )}
-              <h1 className="mt-0.5 text-2xl font-semibold text-foreground">{inmueble.direccion}</h1>
+                {inmueble.tipo && (
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {inmueble.tipo}
+                  </span>
+                )}
+              </div>
+              <h1 className="mt-1 text-2xl font-semibold text-foreground">{inmueble.direccion}</h1>
               {inmueble.localidad && (
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                   <MapPin className="h-4 w-4" />
@@ -103,7 +116,12 @@ export default async function PropiedadDetailPage({
             </div>
 
             <div className="flex flex-col gap-3 sm:items-end">
-              {whatsappHref ? (
+              {inmueble.precio ? (
+                <p className="text-2xl font-semibold text-foreground">
+                  {formatARS(inmueble.precio)}
+                  {!esVenta && <span className="text-base font-normal text-muted-foreground"> /mes</span>}
+                </p>
+              ) : whatsappHref ? (
                 <a
                   href={whatsappHref}
                   target="_blank"
@@ -117,6 +135,7 @@ export default async function PropiedadDetailPage({
               )}
               <WhatsappButton
                 propertyUrl={detailUrl}
+                operacion={inmueble.operacion}
                 label="Consultar por esta propiedad"
                 className="px-6 py-3 text-base"
               />

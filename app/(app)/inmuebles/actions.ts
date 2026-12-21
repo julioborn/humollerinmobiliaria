@@ -17,7 +17,8 @@ const schema = z.object({
   ambientes: optionalField(z.coerce.number().int()),
   superficie: optionalField(z.coerce.number()),
   propietario_id: optionalField(z.string().uuid()),
-  estado: z.enum(["disponible", "alquilado", "reservado", "inactivo"]),
+  operacion: z.enum(["alquiler", "venta"]),
+  estado: z.enum(["disponible", "alquilado", "reservado", "inactivo", "vendido"]),
   notas: z.string().optional(),
 });
 

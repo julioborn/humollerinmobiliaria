@@ -3,6 +3,8 @@ import { BedDouble, Ruler, MapPin } from "lucide-react";
 import { PhotoCarousel } from "@/components/photo-carousel";
 import { WhatsappButton, getWhatsappHref } from "@/components/whatsapp-button";
 import { HoverCard } from "@/components/motion/hover-card";
+import { formatARS } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export type PublicInmueble = {
   id: string;
@@ -11,12 +13,15 @@ export type PublicInmueble = {
   tipo: string | null;
   ambientes: number | null;
   superficie: number | null;
+  precio: number | null;
+  operacion: "alquiler" | "venta";
   photos: string[];
 };
 
 export function PropertyCard({ inmueble, origin }: { inmueble: PublicInmueble; origin: string }) {
   const detailUrl = `${origin}/propiedades/${inmueble.id}`;
-  const whatsappHref = getWhatsappHref(detailUrl);
+  const whatsappHref = getWhatsappHref(detailUrl, inmueble.operacion);
+  const esVenta = inmueble.operacion === "venta";
 
   return (
     <HoverCard className="flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
@@ -26,13 +31,23 @@ export function PropertyCard({ inmueble, origin }: { inmueble: PublicInmueble; o
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
-          {inmueble.tipo && (
-            <span className="text-xs font-medium uppercase tracking-wide text-primary">
-              {inmueble.tipo}
+          <div className="flex items-center gap-2">
+            <span
+              className={cn(
+                "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
+                esVenta ? "bg-foreground/10 text-foreground" : "bg-primary/10 text-primary",
+              )}
+            >
+              {esVenta ? "Venta" : "Alquiler"}
             </span>
-          )}
+            {inmueble.tipo && (
+              <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {inmueble.tipo}
+              </span>
+            )}
+          </div>
           <Link href={`/propiedades/${inmueble.id}`} className="block">
-            <h3 className="mt-0.5 text-base font-semibold text-foreground">{inmueble.direccion}</h3>
+            <h3 className="mt-1 text-base font-semibold text-foreground">{inmueble.direccion}</h3>
           </Link>
           {inmueble.localidad && (
             <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
@@ -59,7 +74,12 @@ export function PropertyCard({ inmueble, origin }: { inmueble: PublicInmueble; o
           </div>
         )}
 
-        {whatsappHref ? (
+        {inmueble.precio ? (
+          <p className="text-lg font-semibold text-foreground">
+            {formatARS(inmueble.precio)}
+            {!esVenta && <span className="text-sm font-normal text-muted-foreground"> /mes</span>}
+          </p>
+        ) : whatsappHref ? (
           <a
             href={whatsappHref}
             target="_blank"
@@ -79,7 +99,7 @@ export function PropertyCard({ inmueble, origin }: { inmueble: PublicInmueble; o
           >
             Ver más
           </Link>
-          <WhatsappButton propertyUrl={detailUrl} className="flex-1" />
+          <WhatsappButton propertyUrl={detailUrl} operacion={inmueble.operacion} className="flex-1" />
         </div>
       </div>
     </HoverCard>

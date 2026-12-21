@@ -4,22 +4,25 @@ import { cn } from "@/lib/utils";
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
 
 /** Builds the wa.me link for a property, or null if no number is configured yet. */
-export function getWhatsappHref(propertyUrl: string) {
+export function getWhatsappHref(propertyUrl: string, operacion?: "alquiler" | "venta") {
   if (!WHATSAPP_NUMBER) return null;
-  const message = `Hola! Me interesó esta publicación: ${propertyUrl}`;
+  const tipo = operacion === "venta" ? "en venta" : operacion === "alquiler" ? "en alquiler" : "";
+  const message = `Hola! Me interesó esta publicación ${tipo}: ${propertyUrl}`.replace("  ", " ");
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
 export function WhatsappButton({
   propertyUrl,
+  operacion,
   label = "Consultar",
   className,
 }: {
   propertyUrl: string;
+  operacion?: "alquiler" | "venta";
   label?: string;
   className?: string;
 }) {
-  const href = getWhatsappHref(propertyUrl);
+  const href = getWhatsappHref(propertyUrl, operacion);
   if (!href) return null;
 
   return (
