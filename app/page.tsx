@@ -1,25 +1,19 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Building2 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getOrigin } from "@/lib/site-url";
 import { PublicHeader } from "@/components/public-header";
-import { PropertyCard, type PublicInmueble } from "@/components/property-card";
+import { PropertyGrid } from "@/components/property-grid";
+import { type PublicInmueble } from "@/components/property-card";
 import { Reveal } from "@/components/motion/reveal";
 import { Counter } from "@/components/motion/counter";
 
-export const revalidate = 0;
+export const revalidate = 3600;
 
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ operacion?: string }>;
-}) {
-  const { operacion: operacionFiltro } = await searchParams;
-  const supabase = await createClient();
-  const origin = await getOrigin();
+export default async function Home() {
+  const supabase = createPublicClient();
+  const origin = getOrigin();
 
   const admin = createAdminClient();
   const [{ data: inmuebles }, { data: contratosActivos }] = await Promise.all([
@@ -36,7 +30,7 @@ export default async function Home({
 
   const inmueblesConContrato = new Set((contratosActivos ?? []).map((c) => c.inmueble_id));
 
-  const todosLosListings: PublicInmueble[] = (inmuebles ?? [])
+  const listings: PublicInmueble[] = (inmuebles ?? [])
     .filter((i) => !inmueblesConContrato.has(i.id))
     .map((i) => ({
       id: i.id,
@@ -51,17 +45,6 @@ export default async function Home({
         .sort((a, b) => a.orden - b.orden)
         .map((f) => supabase.storage.from("inmuebles-fotos").getPublicUrl(f.storage_path).data.publicUrl),
     }));
-
-  const listings =
-    operacionFiltro === "alquiler" || operacionFiltro === "venta"
-      ? todosLosListings.filter((l) => l.operacion === operacionFiltro)
-      : todosLosListings;
-
-  const filtros = [
-    { value: undefined, label: "Todas" },
-    { value: "alquiler", label: "Alquiler" },
-    { value: "venta", label: "Venta" },
-  ] as const;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -117,45 +100,7 @@ export default async function Home({
       </section>
 
       <main className="mx-auto flex-1 w-full max-w-6xl px-4 py-8 sm:px-6">
-        {todosLosListings.length > 0 && (
-          <div className="mb-6 flex items-center gap-2">
-            {filtros.map((f) => {
-              const active = f.value === operacionFiltro || (!f.value && !operacionFiltro);
-              return (
-                <Link
-                  key={f.label}
-                  href={f.value ? `/?operacion=${f.value}` : "/"}
-                  className={cn(
-                    "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
-                    active
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-card text-muted-foreground ring-1 ring-border hover:text-foreground",
-                  )}
-                >
-                  {f.label}
-                </Link>
-              );
-            })}
-          </div>
-        )}
-        {listings.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-24 text-center">
-            <Building2 className="h-10 w-10 text-muted-foreground/40" />
-            <p className="text-sm text-muted-foreground">
-              {todosLosListings.length === 0
-                ? "Por el momento no hay propiedades publicadas. Volvé a consultar pronto."
-                : "No hay propiedades publicadas en esta categoría por ahora."}
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {listings.map((inmueble, index) => (
-              <Reveal key={inmueble.id} delay={Math.min(index, 5) * 0.06} className="h-full">
-                <PropertyCard inmueble={inmueble} origin={origin} />
-              </Reveal>
-            ))}
-          </div>
-        )}
+        <PropertyGrid listings={listings} origin={origin} />
       </main>
 
       <footer className="border-t border-border bg-card py-6">

@@ -1,8 +1,5 @@
-import { headers } from "next/headers";
-
-export async function getOrigin() {
-  const h = await headers();
-  const host = h.get("host") ?? "humollerinmobiliaria.vercel.app";
-  const protocol = host.startsWith("localhost") ? "http" : "https";
-  return `${protocol}://${host}`;
+export function getOrigin() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+  return "http://localhost:3000";
 }

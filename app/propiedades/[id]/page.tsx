@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BedDouble, Ruler, MapPin } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getOrigin } from "@/lib/site-url";
 import { PublicHeader } from "@/components/public-header";
@@ -11,7 +11,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { formatARS } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export default async function PropiedadDetailPage({
   params,
@@ -19,8 +19,8 @@ export default async function PropiedadDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const origin = await getOrigin();
+  const supabase = createPublicClient();
+  const origin = getOrigin();
 
   const { data: inmueble } = await supabase
     .from("inmuebles")
