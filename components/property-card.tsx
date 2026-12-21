@@ -24,7 +24,7 @@ export function PropertyCard({ inmueble, origin }: { inmueble: PublicInmueble; o
   const esVenta = inmueble.operacion === "venta";
 
   return (
-    <HoverCard className="flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
+    <HoverCard className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
       <Link href={`/propiedades/${inmueble.id}`} className="block">
         <PhotoCarousel photos={inmueble.photos} alt={inmueble.direccion} />
       </Link>

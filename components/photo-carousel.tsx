@@ -34,14 +34,20 @@ export function PhotoCarousel({
 
   return (
     <div className={cn("relative w-full overflow-hidden rounded-md bg-muted", aspectClassName)}>
-      <Image
-        src={photos[index]}
-        alt={alt}
-        fill
-        priority={priority}
-        className="object-cover transition-opacity"
-        sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-      />
+      {photos.map((photo, i) => (
+        <Image
+          key={photo}
+          src={photo}
+          alt={alt}
+          fill
+          priority={priority && i === 0}
+          className={cn(
+            "object-cover transition-opacity duration-300 ease-out",
+            i === index ? "opacity-100" : "opacity-0 pointer-events-none",
+          )}
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+        />
+      ))}
       {photos.length > 1 && (
         <>
           <button

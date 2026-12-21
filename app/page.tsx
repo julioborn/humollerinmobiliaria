@@ -90,23 +90,23 @@ export default async function Home({
           />
         </div>
 
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 sm:py-12">
+        <div className="relative mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 sm:px-6 sm:py-7">
           <Reveal>
-            <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-foreground text-balance sm:text-5xl">
+            <h1 className="max-w-2xl text-xl font-semibold tracking-tight text-foreground text-balance sm:text-3xl">
               Encontrá tu próxima propiedad en alquiler o venta.
             </h1>
           </Reveal>
           <Reveal delay={0.08}>
-            <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
+            <p className="max-w-xl text-sm text-muted-foreground">
               Gestionamos alquileres y ventas con atención personalizada. Elegí una propiedad y
               consultanos directamente por WhatsApp.
             </p>
           </Reveal>
           {listings.length > 0 && (
             <Reveal delay={0.16}>
-              <div className="flex items-center gap-2.5 text-sm font-medium text-foreground">
-                <Building2 className="h-4 w-4 text-primary" />
-                <Counter value={listings.length} className="text-base font-semibold tabular-nums" />
+              <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+                <Building2 className="h-3.5 w-3.5 text-primary" />
+                <Counter value={listings.length} className="text-sm font-semibold tabular-nums" />
                 <span className="text-muted-foreground">
                   {listings.length === 1 ? "propiedad disponible ahora" : "propiedades disponibles ahora"}
                 </span>
@@ -148,9 +148,9 @@ export default async function Home({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {listings.map((inmueble, index) => (
-              <Reveal key={inmueble.id} delay={Math.min(index, 5) * 0.06}>
+              <Reveal key={inmueble.id} delay={Math.min(index, 5) * 0.06} className="h-full">
                 <PropertyCard inmueble={inmueble} origin={origin} />
               </Reveal>
             ))}
