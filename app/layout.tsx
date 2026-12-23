@@ -10,7 +10,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Humoller Inmobiliaria",
-  description: "Sistema de gestion de alquileres de Humoller Inmobiliaria",
+  description: "Humoller Inmobiliaria",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
