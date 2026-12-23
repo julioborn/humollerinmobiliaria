@@ -11,6 +11,12 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Humoller Inmobiliaria",
   description: "Humoller Inmobiliaria",
+  formatDetection: {
+    telephone: false,
+    date: false,
+    address: false,
+    email: false,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
