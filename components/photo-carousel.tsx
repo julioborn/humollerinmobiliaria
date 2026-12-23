@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { Building2, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const AUTOPLAY_MS = 1000;
+const AUTOPLAY_MS = 2500;
 const SWIPE_THRESHOLD_PX = 40;
 
 type DragInfo = { offset: { x: number; y: number } };
