@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CircleUserRound } from "lucide-react";
 
 export function PublicHeader() {
   return (
@@ -11,9 +12,11 @@ export function PublicHeader() {
         </Link>
         <Link
           href="/login"
-          className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+          aria-label="Ingresar"
+          title="Ingresar"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
         >
-          Ingresar
+          <CircleUserRound className="h-6 w-6" />
         </Link>
       </div>
     </header>
